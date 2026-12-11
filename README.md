@@ -115,6 +115,31 @@ bronze_selic ──────────────────────�
 - Parâmetros do Job: `ano_inicio` (`2016`), `ano_fim` (`2026`), `extrair` (`sim`/`nao`). Parâmetro da task: `serie`.
 - `extrair = nao` reprocessa a Bronze só com o que já está na landing, sem chamar a API.
 
+## A resposta (gold.resumo_anual)
+
+| Ano | Selic acum. | IPCA acum. | Juro real | Dólar no ano | Dias de PTAX |
+|---|---:|---:|---:|---:|---:|
+| 2016 | 14,03% | 6,29% | **7,28%** | −19,30% | 251 |
+| 2017 | 9,96% | 2,95% | **6,81%** | +1,07% | 249 |
+| 2018 | 6,42% | 3,75% | **2,58%** | +18,51% | 250 |
+| 2019 | 5,95% | 4,31% | **1,57%** | +4,44% | 253 |
+| 2020 | 2,75% | 4,52% | **−1,69%** | +29,23% | 251 |
+| 2021 | 4,44% | 10,06% | **−5,11%** | +8,09% | 251 |
+| 2022 | 12,38% | 5,78% | **6,23%** | −7,34% | 251 |
+| 2023 | 13,03% | 4,62% | **8,04%** | −9,40% | 249 |
+| 2024 | 10,89% | 4,83% | **5,78%** | +26,59% | 253 |
+| 2025 | 14,33% | 4,26% | **9,66%** | −11,37% | 252 |
+| 2026* | 11,68% | 4,10% | **7,29%** | +5,47% | 235 |
+
+\* ano em andamento (`ano_completo = false`): acumulado só dos meses já publicados.
+
+**Leitura:** a Selic venceu a inflação em 9 dos 10 anos fechados. As exceções foram **2020 e 2021**, com a Selic
+na mínima histórica (2%) e a inflação da pandemia: o juro real foi de −1,69% e −5,11%. O maior juro real da
+série é o de 2025 (9,66%). O dólar não acompanha o juro: o real perdeu mais valor em 2020 (+29%), em 2024
+(+27%) e em 2018 (+19%), e se valorizou em 2016, 2022, 2023 e 2025.
+
+![Consulta à gold.resumo_anual no SQL Editor](docs/gold_resumo_anual.png)
+
 ## Execução no Databricks Free Edition
 
 Deploy do bundle (target `dev`) a partir do Git folder e duas execuções seguidas do Job, todas as 7 tasks

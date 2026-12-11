@@ -115,6 +115,23 @@ bronze_selic ──────────────────────�
 - Parâmetros do Job: `ano_inicio` (`2016`), `ano_fim` (`2026`), `extrair` (`sim`/`nao`). Parâmetro da task: `serie`.
 - `extrair = nao` reprocessa a Bronze só com o que já está na landing, sem chamar a API.
 
+## Execução no Databricks Free Edition
+
+Deploy do bundle (target `dev`) a partir do Git folder e duas execuções seguidas do Job, todas as 7 tasks
+com **Succeeded**.
+
+**1ª execução:** extração de 2016 a 2026 das três séries, criação do catálogo, volumes e tabelas. As Bronze
+levaram ~7 min (uma chamada à API por série e por ano, com pausa de 1 s entre elas).
+
+![1ª execução do Job](docs/job_run_1.png)
+
+**2ª execução (idempotência):** rodada logo em seguida, também toda verde. Fatia com o mesmo conteúdo da
+extração anterior não gera arquivo novo (comparação por hash), o Auto Loader só lê arquivo que ainda não
+conhece, e cada task Silver só termina verde se o 2º `MERGE` mexer em 0 linhas. As Bronze caíram de ~7 min
+para ~1 min.
+
+![2ª execução do Job](docs/job_run_2.png)
+
 ## Como rodar
 
 **Pré-requisito:** uma conta no [Databricks Free Edition](https://www.databricks.com/learn/free-edition).

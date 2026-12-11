@@ -1,0 +1,70 @@
+# Bundle do projeto: descreve o Job que leva as séries do Banco Central da API até a Gold.
+# Deploy: painel do bundle no Git folder (ou `databricks bundle deploy`); Run: pipeline_indicadores_bcb.
+bundle:
+  name: lakehouse-indicadores-bcb
+
+resources:
+  jobs:
+    pipeline_indicadores_bcb:
+      name: pipeline_indicadores_bcb
+      description: "SGS/BCB (dólar PTAX, IPCA, Selic) -> landing -> bronze -> silver (MERGE + data quality) -> gold"
+      max_concurrent_runs: 1
+
+      # parâmetros do Job: valem para todas as tasks e vencem o default dos widgets
+      parameters:
+        - name: ano_inicio
+          default: "2016"
+        - name: ano_fim
+          default: "2026"
+        - name: extrair
+          default: "sim"
+
+      tasks:
+        # Bronze: o mesmo notebook, uma task por série, em paralelo (cada série tem landing, checkpoint e tabela próprios)
+        - task_key: bronze_dolar
+          notebook_task:
+            notebook_path: ./notebooks/bronze_ingestao.py
+            base_parameters:
+              serie: "1"
+        - task_key: bronze_ipca
+          notebook_task:
+            notebook_path: ./notebooks/bronze_ingestao.py
+            base_parameters:
+              serie: "433"
+        - task_key: bronze_selic
+          notebook_task:
+            notebook_path: ./notebooks/bronze_ingestao.py
+            base_parameters:
+              serie: "4390"
+
+        # Silver: as três séries fazem MERGE na mesma tabela, então rodam uma de cada vez
+        # (duas ao mesmo tempo podem dar ConcurrentAppendException)
+        - task_key: silver_dolar
+          depends_on: [{ task_key: bronze_dolar }]
+          notebook_task:
+            notebook_path: ./notebooks/silver_observacoes.py
+            base_parameters:
+              serie: "1"
+        - task_key: silver_ipca
+          depends_on: [{ task_key: bronze_ipca }, { task_key: silver_dolar }]
+          notebook_task:
+            notebook_path: ./notebooks/silver_observacoes.py
+            base_parameters:
+              serie: "433"
+        - task_key: silver_selic
+          depends_on: [{ task_key: bronze_selic }, { task_key: silver_ipca }]
+          notebook_task:
+            notebook_path: ./notebooks/silver_observacoes.py
+            base_parameters:
+              serie: "4390"
+
+        # Gold: recalcula as duas tabelas e confere a soma contra a Silver
+        - task_key: gold
+          depends_on: [{ task_key: silver_selic }]
+          notebook_task:
+            notebook_path: ./notebooks/gold_indicadores.sql
+
+targets:
+  dev:
+    mode: development
+    default: true

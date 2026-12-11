@@ -1,0 +1,14 @@
+# bundle e ambiente local
+.databricks/
+.venv/
+__pycache__/
+*.pyc
+
+# nunca versionar credenciais
+.env
+*.token
+.databrickscfg
+
+# sistema
+.DS_Store
+Thumbs.db
